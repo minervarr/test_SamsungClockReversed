@@ -22,13 +22,14 @@ def need(path):
 
 
 src = Path(sys.argv[1]).resolve()
-rec = src / "reconstruction"
+rec = Path(__file__).resolve().parents[1] / "reconstruction"
 for rel in ("settings.gradle", "build.gradle",
             "app/build.gradle", "app/src/main/AndroidManifest.xml", "app/src/main/cpp/CMakeLists.txt",
             "app/src/main/cpp/native-lib.cpp"):
     need(rec / rel)
 # developer tooling moved to test_ (this repository)
 tst = Path(__file__).resolve().parents[1]
+need(src / "src/utc_clock.cc")
 for rel in ("gradle/gradlew", "gradle/wrapper/gradle-wrapper.jar", "tools/make_icons.py"):
     need(tst / rel)
 
@@ -52,8 +53,8 @@ doc_note = "doc repository not given"
 if len(sys.argv) > 2:
     doc = Path(sys.argv[2]).resolve()
     if doc.exists():
-        for rel in ("analysis/REPORT.md", "analysis/REPRODUCE.md", "originalAPK/MANIFEST.md",
-                    "docs/manual/main.tex", "reconstruction/README.md"):
+        for rel in ("analysis/REPORT.tex", "analysis/REPRODUCE.tex", "originalAPK/MANIFEST.tex",
+                    "docs/manual/main.tex", "reconstruction/README.tex"):
             need(doc / rel)
         for f in sorted((doc / "analysis/manifests").glob("*.xml")):
             try:

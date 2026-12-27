@@ -11,7 +11,7 @@
 #
 #   cmake -S test_SamsungClockReversed -B build && ctest --test-dir build --output-on-failure
 cmake_minimum_required(VERSION 3.22)
-project(clock_samsung_reversed_tests NONE)
+project(clock_samsung_reversed_tests LANGUAGES CXX)
 
 set(CSR_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_SamsungClockReversed" CACHE PATH
     "Path of the reconstruction repository (src_SamsungClockReversed)")
@@ -22,7 +22,7 @@ option(CSR_GRADLE_OFFLINE "Run gradle with --offline (use the local gradle cache
 
 get_filename_component(CSR_SRC_DIR "${CSR_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 get_filename_component(CSR_DOC_DIR "${CSR_DOC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
-if(NOT EXISTS "${CSR_SRC_DIR}/reconstruction/settings.gradle")
+if(NOT EXISTS "${CSR_SRC_DIR}/src/utc_clock.cc")
   message(FATAL_ERROR
     "test_SamsungClockReversed: the sources (src_SamsungClockReversed) were not found at '${CSR_SRC_DIR}'.\n"
     "Clone/place src_SamsungClockReversed next to test_SamsungClockReversed, or pass -DCSR_SRC_DIR=/path/to/src_SamsungClockReversed.")
@@ -35,6 +35,10 @@ if(NOT CSR_ANDROID_SDK)
 endif()
 
 enable_testing()
+add_subdirectory("${CSR_SRC_DIR}" utc_clock)
+add_executable(utc_clock_test tests/utc_clock_test.cc)
+target_link_libraries(utc_clock_test PRIVATE utc_clock)
+add_test(NAME utc_clock_test COMMAND utc_clock_test)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 add_test(NAME csr_layout_smoke
